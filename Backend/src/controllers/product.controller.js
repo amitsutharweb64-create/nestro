@@ -12,99 +12,110 @@ import {
 
 export const read = async (req, res) => {
   try {
-    //qwey ka hmesa data type string hota hai
     const query = req.query;
-    console.log(query);
     const filter = {};
     const sortFilter = {};
-    const limit = query.limit ? parseInt(query.limit) : 1000;
-    const page = query.page || 1;
+
+    const requestedLimit = Number(query.limit);
+    const requestedPage = Number(query.page);
+    const limit =
+      Number.isSafeInteger(requestedLimit) && requestedLimit > 0
+        ? requestedLimit
+        : 1000;
+    const page =
+      Number.isSafeInteger(requestedPage) && requestedPage > 0
+        ? requestedPage
+        : 1;
     const skip = (page - 1) * limit;
 
     if (query.best_seller) {
-      filter.bestSeller = query.best_seller === "true"; //qwery ko boolian me convert ker dega
+      filter.bestSeller = query.best_seller === "true";
     }
 
     if (query.status) {
-      filter.status = query.status === "true"; //qwery ko boolian me convert ker dega
+      filter.status = query.status === "true";
     }
 
     if (query.stock) {
-      filter.stock = query.stock === "true"; //qwery ko boolian me convert ker dega
-    }
-    if (query.stock) {
-      filter.stock = query.stock === "true"; //qwery ko boolian me convert ker dega
+      filter.stock = query.stock === "true";
     }
 
     if (query.new_arrival) {
-      filter.newArrival = query.new_arrival === "true"; //qwery ko boolian me convert ker dega
-    }  
+      filter.newArrival = query.new_arrival === "true";
+    }
 
-     if (query.featured) {
-  filter.featured = query.featured === "true";
-}
+    if (query.featured) {
+      filter.featured = query.featured === "true";
+    }
 
     if (query.id) {
       filter._id = query.id;
     }
-    if (query.sort) {
-      if (query.sort == "asc") {
+
+    switch (query.sort) {
+      case "price-low":
+      case "asc":
         sortFilter.salePrice = 1;
-      } else if (query.sort == "dec") {
+        break;
+      case "price-high":
+      case "dec":
         sortFilter.salePrice = -1;
-      }
-    } else sortFilter.createdAt = 1;
+        break;
+      case "newest":
+        sortFilter.createdAt = -1;
+        break;
+      case "featured":
+        sortFilter.featured = -1;
+        sortFilter.createdAt = -1;
+        break;
+      default:
+        sortFilter.createdAt = 1;
+    }
 
-  
+    sortFilter._id = 1;
+
     if (query.category) {
-      const categoryArray = query.category.split(",");
-      //slug to id
-      const category = await CategoryModel.find({
-        slug: { $in: categoryArray },
+      const categories = await CategoryModel.find({
+        slug: { $in: query.category.split(",") },
       }).select("_id");
-      filter.category = { $in: category.map((c) => c._id) };
-    }  
-    
+
+      filter.category = { $in: categories.map((category) => category._id) };
+    }
+
     if (query.room) {
-      const roomArray = query.room.split(",");
-      //slug to id
-      const room = await roomModel
-        .find({ slug: { $in: roomArray } })
+      const rooms = await roomModel
+        .find({ slug: { $in: query.room.split(",") } })
         .select("_id");
-      filter.roomType = {
-        $in: room.map((r) => r._id),
+
+      filter.roomType = { $in: rooms.map((room) => room._id) };
+    }
+
+    if (query.min_price && query.max_price) {
+      filter.salePrice = {
+        $gte: parseInt(query.min_price, 10),
+        $lte: parseInt(query.max_price, 10),
       };
-    }      
-    
-     if(query.min_price && query.max_price ){
-            const min_price = parseInt(query.min_price);
-        const max_price = parseInt(query.max_price);
-          filter.salePrice={$gte:min_price ,$lte:max_price }
-     }
+    }
 
-
-    
-
-    console.log(filter);
-    const product = await ProductModel.find(filter)
+    const products = await ProductModel.find(filter)
       .populate("category")
       .populate("roomType")
-      .limit(limit)
+      .sort(sortFilter)
       .skip(skip)
-      .sort(sortFilter);
+      .limit(limit);
 
-    const countDocument = await ProductModel.countDocuments();
+    const total = await ProductModel.countDocuments(filter);
 
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
       message: "Product data found",
-      data: product,
-      total: countDocument,
+      data: products,
+      total,
       limit,
-      pages: Math.ceil(countDocument / limit),
+      pages: Math.ceil(total / limit),
     });
   } catch (error) {
-    sendServerError(res);
+    return sendServerError(res, error);
   }
 };
 

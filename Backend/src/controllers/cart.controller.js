@@ -39,7 +39,9 @@ export const addToCart = async (req, res) => {
         message: "Cart created successfully",
         cart: populatedCart,
       });
-    }
+    }   
+
+     
 
     // Sync means the browser cart is the complete current cart, including removals.
     userCart.items = cartItems;

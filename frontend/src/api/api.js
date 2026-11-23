@@ -4,9 +4,10 @@ import { client } from "@/utils/helper";
 
 
 
-export const fetchProducts = async ({category ,room,stock ,min_price,max_price,page,limit,best_seller,new_arrival,featured,status} = {}) => {
+export const fetchProducts = async ({category ,room,stock ,min_price,max_price,page,limit,best_seller,new_arrival,featured,status,sort} = {}) => {
   try {  
         const params = new URLSearchParams();
+        if (sort != null) params.set("sort", sort);
         if(category != null) params.append("category" , category);
         if(room != null) params.append("room" , room);
         if(stock != null) params.append("stock" , stock);

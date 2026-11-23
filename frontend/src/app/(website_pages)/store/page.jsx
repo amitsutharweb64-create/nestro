@@ -22,6 +22,8 @@ export default async function Page({ searchParams }) {
     min_price,
     max_price,
     page,
+     sort: query.sort || "featured",
+  limit: 24,
   });
 
   const products = response?.data || [];
