@@ -5,6 +5,7 @@ import Footer from "../components/website/Footer";
 import StoreProvider from "@/redux/StoreProvider";
 import { Toaster } from "sonner";
 import GoogleAnalytics from "@/app/components/seo/GoogleAnalytics";
+import ConsentBanner from "@/app/components/seo/ConsentBanner";
 import JsonLd from "@/app/components/seo/JsonLd";
 import { organizationJsonLd, SITE_URL } from "@/lib/seo";
 
@@ -51,6 +52,7 @@ export default function RootLayout({ children }) {
       <body suppressHydrationWarning>
         <JsonLd data={organizationJsonLd} />
         <GoogleAnalytics />
+        <ConsentBanner />
         <StoreProvider> 
   <Header />
         {children} 

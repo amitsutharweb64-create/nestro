@@ -3,6 +3,7 @@ import "../globals.css";
 import { Toaster } from 'sonner'
 import { createNoIndexMetadata } from "@/lib/seo";
 import GoogleAnalytics from "@/app/components/seo/GoogleAnalytics";
+import ConsentBanner from "@/app/components/seo/ConsentBanner";
 
 
 const geistSans = Geist({
@@ -29,6 +30,7 @@ export default function RootLayout({ children }) {
     >
       <body suppressHydrationWarning>  
         <GoogleAnalytics trackPageViews={false} />
+        <ConsentBanner />
         <main > 
           <Toaster position="top-center " richColors   />
 

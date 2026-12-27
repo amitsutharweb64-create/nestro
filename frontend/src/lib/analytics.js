@@ -44,6 +44,31 @@ export function hasAnalyticsConsent() {
   }
 }
 
+// Returns "granted", "denied", or null when the visitor has not chosen yet.
+export function getAnalyticsConsentChoice() {
+  if (hasAnalyticsConsent()) {
+    return "granted";
+  }
+
+  let value = null;
+  try {
+    value = window.localStorage.getItem(ANALYTICS_CONSENT_STORAGE_KEY);
+  } catch {
+    // Fall back to the cookie when browser storage is unavailable.
+  }
+
+  return (value || readConsentCookie()) === "denied" ? "denied" : null;
+}
+
+export function isDoNotTrackEnabled() {
+  return (
+    isBrowser() &&
+    (window.navigator.doNotTrack === "1" ||
+      window.navigator.doNotTrack === "yes" ||
+      window.navigator.globalPrivacyControl === true)
+  );
+}
+
 export function setAnalyticsConsent(granted) {
   if (!isBrowser()) {
     return false;
@@ -83,13 +108,9 @@ export function isAnalyticsEnvironmentAllowed() {
   }
 
   const { hostname, pathname } = window.location;
-  const doNotTrack =
-    window.navigator.doNotTrack === "1" ||
-    window.navigator.doNotTrack === "yes" ||
-    window.navigator.globalPrivacyControl === true;
 
   return (
-    !doNotTrack &&
+    !isDoNotTrackEnabled() &&
     !isLocalhost(hostname) &&
     !pathname.startsWith("/admin")
   );
