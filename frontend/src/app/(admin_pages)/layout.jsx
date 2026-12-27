@@ -3,6 +3,7 @@ import "../globals.css";
 import { Toaster } from "sonner";
 import Sidebar from "../components/admin/Sidebar";
 import Header from "../components/admin/Header";
+import { createNoIndexMetadata } from "@/lib/seo";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -14,10 +15,10 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-export const metadata = {
-  title: "Admin Panel | Nestro",
-  description: "Nestro Luxury Furniture Admin Management Dashboard",
-};
+export const metadata = createNoIndexMetadata({
+  title: "Admin Panel",
+  description: "Nestro administration dashboard.",
+});
 
 export default function RootLayout({ children }) {
   return (

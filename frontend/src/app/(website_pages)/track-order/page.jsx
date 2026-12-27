@@ -1,11 +1,12 @@
 import { redirect } from "next/navigation";
 import { getme } from "@/api/api";
 import ProfileOrders from "@/components/website/profile/ProfileOrders";
+import { createNoIndexMetadata } from "@/lib/seo";
 
-export const metadata = {
-  title: "Track Order — Nestro",
+export const metadata = createNoIndexMetadata({
+  title: "Track Order",
   description: "View the status and details of your Nestro orders.",
-};
+});
 
 export default async function TrackOrderPage() {
   const response = await getme();

@@ -108,6 +108,32 @@ export const read = async (req, res) => {
   }
 };
 
+export const readBySlug = async (req, res) => {
+  try {
+    const slug =
+      typeof req.params.slug === "string"
+        ? req.params.slug.trim().toLowerCase()
+        : "";
+
+    if (!slug) return sendNotFound(res);
+
+    const product = await ProductModel.findOne({ slug, status: true })
+      .populate("category", "name slug")
+      .populate("roomType", "name slug")
+      .lean();
+
+    if (!product) return sendNotFound(res);
+
+    return res.status(200).json({
+      success: true,
+      message: "Product found",
+      data: product,
+    });
+  } catch (error) {
+    return sendServerError(res, error);
+  }
+};
+
 export const readById = async (req, res) => {
   try {
     const { id } = req.params;

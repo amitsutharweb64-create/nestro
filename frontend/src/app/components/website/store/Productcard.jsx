@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { Star, ImageOff } from "lucide-react";
 import CartBtn from "@/components/website/ui/CartBtn";
@@ -41,18 +42,20 @@ export default function ProductCard({
       <Link href={href} className="block">
         {/* Product Image Box */}
         <div className="relative aspect-square overflow-hidden bg-stone-100">
-          {!imgError ? (
+          {!imgError && image ? (
             <>
               {!loaded && (
                 <div className="absolute inset-0 animate-pulse bg-stone-200" />
               )}
 
-              <img
+              <Image
                 src={image}
                 alt={name || "Product image"}
+                fill
+                sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
                 onLoad={() => setLoaded(true)}
                 onError={() => setImgError(true)}
-                className={`h-full w-full object-cover transition-all duration-500 group-hover:scale-105 ${
+                className={`object-cover transition-all duration-500 group-hover:scale-105 ${
                   loaded ? "opacity-100" : "opacity-0"
                 }`}
               />

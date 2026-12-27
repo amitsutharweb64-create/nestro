@@ -1,5 +1,11 @@
 import Link from "next/link";
 import { ArrowLeft, Home, SearchX } from "lucide-react";
+import { createNoIndexMetadata } from "@/lib/seo";
+
+export const metadata = createNoIndexMetadata({
+  title: "Page not found",
+  description: "The page you requested could not be found.",
+});
 
 export default function NotFound() {
   return (

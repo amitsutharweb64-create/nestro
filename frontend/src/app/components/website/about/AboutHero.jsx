@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowRight, Sparkles, Award, ShieldCheck } from "lucide-react";
 
 export default function AboutHero() {
@@ -61,11 +62,13 @@ export default function AboutHero() {
           {/* Right Image Collage */}
           <div className="lg:col-span-5 relative">
             <div className="relative mx-auto max-w-md lg:max-w-none">
-              <div className="aspect-4/5 overflow-hidden rounded-3xl shadow-xl">
-                <img
+              <div className="relative aspect-4/5 overflow-hidden rounded-3xl shadow-xl">
+                <Image
                   src="https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1000&q=80"
                   alt="Nestro modern living space"
-                  className="h-full w-full object-cover"
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 42vw"
+                  className="object-cover"
                 />
               </div>
 

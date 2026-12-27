@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowRight, Layers } from "lucide-react";
 
 export default function CategoryGrid({ categories = [] }) {
@@ -34,11 +35,13 @@ export default function CategoryGrid({ categories = [] }) {
             href={`/store?category=${category.slug}`}
             className="group flex w-25 shrink-0 snap-start flex-col items-center gap-2.5 rounded-2xl p-1.5 text-center transition duration-300 hover:bg-stone-50 sm:w-auto sm:shrink sm:gap-3 sm:p-3"
           >
-            <div className="h-19 w-19 overflow-hidden rounded-full bg-stone-100 ring-2 ring-stone-200 transition-all duration-300 group-hover:ring-amber-500 group-hover:shadow-md sm:h-24 sm:w-24">
-              <img
+            <div className="relative h-19 w-19 overflow-hidden rounded-full bg-stone-100 ring-2 ring-stone-200 transition-all duration-300 group-hover:ring-amber-500 group-hover:shadow-md sm:h-24 sm:w-24">
+              <Image
                 src={category.image || "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=300&q=80"}
                 alt={category.name}
-                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
+                fill
+                sizes="(max-width: 640px) 76px, 96px"
+                className="object-cover transition-transform duration-500 group-hover:scale-110"
               />
             </div>
 

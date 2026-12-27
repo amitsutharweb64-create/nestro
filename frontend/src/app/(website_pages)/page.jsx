@@ -8,14 +8,16 @@ import ShopByRoom from "../components/website/home/shopbyroom";
 import Testimonials from "../components/website/home/testmodel";
 import TrustBadges from "../components/website/home/trustbages";
 import { fetchCategory, fetchProducts, fetchRooms } from "@/api/api";
+import { createPageMetadata } from "@/lib/seo";
 
 export const revalidate = 60;
 
-export const metadata = {
-  title: "Nestro — Handcrafted Solid Wood Furniture & Modern Living",
+export const metadata = createPageMetadata({
+  title: "Handcrafted Solid Wood Furniture & Modern Living",
   description:
     "Discover handcrafted solid wood furniture, bespoke living room sofas, dining tables, and bedroom collections at Nestro.",
-};
+  path: "/",
+});
 
 export default async function HomePage() {
   const [categoriesRes, roomsRes, bestSellersRes, newArrivalsRes, allProductsRes] =

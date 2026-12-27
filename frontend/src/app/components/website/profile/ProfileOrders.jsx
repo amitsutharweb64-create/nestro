@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import {
   Package,
   ChevronDown,
@@ -172,10 +173,13 @@ export default function ProfileOrders() {
                         {order.items.map((item, idx) => (
                           <li key={idx} className="flex items-center gap-3">
                             {item.product_id?.thumbnail ? (
-                              <img
+                              <Image
                                 src={item.product_id.thumbnail}
                                 alt={item.product_id?.title || "Product"}
-                                className="h-10 w-10 rounded-lg object-cover border border-stone-200"
+                                width={40}
+                                height={40}
+                                sizes="40px"
+                                className="h-10 w-10 rounded-lg border border-stone-200 object-cover"
                               />
                             ) : (
                               <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-stone-100">

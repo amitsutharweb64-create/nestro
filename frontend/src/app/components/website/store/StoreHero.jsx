@@ -1,5 +1,6 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
+import Image from "next/image";
 
 export default function StoreHero() {
   return (
@@ -39,11 +40,13 @@ export default function StoreHero() {
           </div>
 
           {/* Right: image */}
-          <div className="overflow-hidden rounded-xl sm:rounded-2xl">
-            <img
+          <div className="relative h-44 overflow-hidden rounded-xl sm:h-64 sm:rounded-2xl lg:h-80">
+            <Image
               src="https://images.unsplash.com/photo-1615874959474-d609969a20ed?auto=format&fit=crop&w=1000&q=80"
               alt="Modern living room interior"
-              className="h-44 sm:h-64 lg:h-80 w-full object-cover shadow-inner transition-transform duration-700 hover:scale-102"
+              fill
+              sizes="(max-width: 1024px) 100vw, 50vw"
+              className="object-cover shadow-inner transition-transform duration-700 hover:scale-102"
             />
           </div>
         </div>

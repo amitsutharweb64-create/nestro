@@ -68,6 +68,30 @@ export const fetchProductById = async (id) => {
   }
 };
 
+export const fetchProductBySlug = async (slug) => {
+  try {
+    const response = await client.get(`/product/slug/${encodeURIComponent(slug)}`);
+
+    if (response.data.success) {
+      return response.data;
+    }
+
+    return {
+      data: null,
+      success: false,
+      message: response.data.message || "Unable to fetch product",
+    };
+  } catch (error) {
+    return {
+      data: null,
+      success: false,
+      message:
+        error.response?.data?.message ||
+        "Unable to connect to the product API",
+    };
+  }
+};
+
 
 export const fetchCategory = async ({ status, limit } = {}) => {
   try {

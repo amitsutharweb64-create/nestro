@@ -1,6 +1,7 @@
 "use client";
 
 import { useSelector } from "react-redux";
+import Image from "next/image";
 
 function formatINR(amount) {
   return `₹${amount.toLocaleString("en-IN")}`;
@@ -18,7 +19,13 @@ export default function OrderSummary() {
         {items.map((item) => (
             <li key={item._id} className="flex gap-3">
             <div className="relative w-16 h-16 shrink-0 rounded-sm overflow-hidden bg-stone-200">
-              <img src={item.thumbnail} alt={item.name} className="w-full h-full object-cover" />
+              <Image
+                src={item.thumbnail}
+                alt={item.name}
+                fill
+                sizes="64px"
+                className="object-cover"
+              />
               <span className="absolute -top-2 -right-2 bg-stone-900 text-stone-50 text-xs w-5 h-5 rounded-full flex items-center justify-center">{item.qty}</span>
             </div>
             <div className="flex-1 min-w-0">

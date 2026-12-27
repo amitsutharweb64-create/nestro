@@ -55,7 +55,7 @@ export default function Header({ profile = null }) {
     };
 
     getUser();
-  }, [pathname, dispatcher]);
+  }, [dispatcher]);
 
   // Close mobile menu
   useEffect(() => {

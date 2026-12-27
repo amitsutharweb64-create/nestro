@@ -5,6 +5,12 @@ import LogoutButton from "@/components/website/profile/LogoutButton.jsx";
 import ProfileContact from "@/components/website/profile/ProfileContact.jsx";
 import ProfileOrders from "@/components/website/profile/ProfileOrders.jsx";
 import ProfileAddresses from "@/components/website/profile/ProfileAddresses.jsx";
+import { createNoIndexMetadata } from "@/lib/seo";
+
+export const metadata = createNoIndexMetadata({
+  title: "Your Profile",
+  description: "Your Nestro account profile.",
+});
 
 function formatMemberSince(dateString) {
   if (!dateString) return "";

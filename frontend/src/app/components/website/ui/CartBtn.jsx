@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ShoppingCart, Check } from "lucide-react";
 import { useDispatch } from "react-redux";
 import { addToCart } from "@/redux/features/cartSlice";
+import { trackAddToCart } from "@/lib/analytics";
 
 export default function CartBtn({ product, onAddToCart }) {
   const dispatcher = useDispatch();
@@ -18,9 +19,12 @@ export default function CartBtn({ product, onAddToCart }) {
           salePrice: product.salePrice,
           originalPrice: product.originalPrice || product.price,
           thumbnail: product.thumbnail,
+          category: product.category?.name || product.category,
           qty: 1,
         })
       );
+
+      trackAddToCart({ product, quantity: 1 });
 
       setIsAdding(true);
       onAddToCart?.(product);

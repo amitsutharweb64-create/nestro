@@ -2,10 +2,29 @@
 
 import ProductCard from "@/components/website/store/Productcard";
 import { PackageSearch, RotateCcw } from "lucide-react";
+import { useEffect, useRef } from "react";
 import { useStoreFilters } from "./StoreFilterContext";
+import { trackViewItemList } from "@/lib/analytics";
 
 export default function StoreProductGrid({ products }) {
   const { clearAllFilters, activeFiltersCount } = useStoreFilters();
+  const viewedListRef = useRef(null);
+  const productSignature = (products || [])
+    .map((product) => product._id || product.slug)
+    .join("|");
+
+  useEffect(() => {
+    if (!products?.length || viewedListRef.current === productSignature) {
+      return;
+    }
+
+    trackViewItemList({
+      itemListId: "store_results",
+      itemListName: "Store results",
+      products,
+    });
+    viewedListRef.current = productSignature;
+  }, [productSignature, products]);
 
   if (!products || products.length === 0) {
     return (
@@ -17,7 +36,7 @@ export default function StoreProductGrid({ products }) {
           No Products Found
         </h3>
         <p className="mt-1.5 max-w-sm text-xs sm:text-sm text-stone-500">
-          We couldn't find any products matching your selected criteria. Try adjusting your filters or search terms.
+          We couldn&apos;t find any products matching your selected criteria. Try adjusting your filters or search terms.
         </p>
         {activeFiltersCount > 0 && (
           <button

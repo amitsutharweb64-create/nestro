@@ -1,3 +1,5 @@
+import Image from "next/image";
+
 const stats = [
   { value: "12,000+", label: "Homes furnished" },
   { value: "18 yrs", label: "Of craftsmanship" },
@@ -43,11 +45,13 @@ export default function OurCraft() {
           </div>
         </div>
 
-        <div className="overflow-hidden rounded-2xl">
-          <img
+        <div className="relative h-72 overflow-hidden rounded-2xl sm:h-96">
+          <Image
             src="https://images.unsplash.com/photo-1593071045469-a45708d54b3d?auto=format&fit=crop&w=800&q=80"
             alt="Nestro craftsmanship"
-            className="h-72 w-full object-cover sm:h-96"
+            fill
+            sizes="(max-width: 1024px) 100vw, 50vw"
+            className="object-cover"
           />
         </div>
       </div>

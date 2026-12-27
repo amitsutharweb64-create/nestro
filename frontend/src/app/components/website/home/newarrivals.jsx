@@ -1,6 +1,7 @@
 import Link from "next/link";
 import ProductCard from "./productcard";
 import { ArrowRight, Sparkles } from "lucide-react";
+import ProductListAnalytics from "../analytics/ProductListAnalytics";
 
 export default function NewArrivals({ products = [] }) {
   if (!products || products.length === 0) {
@@ -11,6 +12,11 @@ export default function NewArrivals({ products = [] }) {
 
   return (
     <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-10">
+      <ProductListAnalytics
+        itemListId="home_new_arrivals"
+        itemListName="New Arrivals"
+        products={newProducts}
+      />
       <div className="flex items-end justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-amber-700">

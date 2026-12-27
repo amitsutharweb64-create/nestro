@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { LayoutGrid, ArrowRight } from "lucide-react";
 
 export default function ShopByRoom({ rooms = [] }) {
@@ -36,10 +37,12 @@ export default function ShopByRoom({ rooms = [] }) {
               i === 0 ? "col-span-2 row-span-2 sm:col-span-1 sm:row-span-2 min-h-[280px]" : "h-48 sm:h-56"
             }`}
           >
-            <img
+            <Image
               src={room.image || "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=600&q=80"}
               alt={room.name}
-              className="h-full w-full object-cover opacity-85 transition-transform duration-700 group-hover:scale-105"
+              fill
+              sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+              className="object-cover opacity-85 transition-transform duration-700 group-hover:scale-105"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-stone-950/80 via-stone-900/20 to-transparent" />
             <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5 flex items-center justify-between">

@@ -1,4 +1,5 @@
 import { Leaf, Hammer, HeartHandshake, ShieldCheck, Sparkles, Compass } from "lucide-react";
+import Image from "next/image";
 
 const values = [
   {
@@ -95,11 +96,13 @@ export default function OurValues() {
                 Nestro began with a simple belief: high-end solid wood furniture should not come with unreasonable markups or compromised ethics. We partner directly with artisan guilds, ensuring fair wages, safe working environments, and the preservation of age-old craft techniques.
               </p>
             </div>
-            <div className="lg:col-span-5 h-64 lg:h-full">
-              <img
+            <div className="relative h-64 lg:col-span-5 lg:h-full">
+              <Image
                 src="https://images.unsplash.com/photo-1540574163026-643ea20ade25?auto=format&fit=crop&w=800&q=80"
                 alt="Woodworking workshop"
-                className="h-full w-full object-cover"
+                fill
+                sizes="(max-width: 1024px) 100vw, 42vw"
+                className="object-cover"
               />
             </div>
           </div>

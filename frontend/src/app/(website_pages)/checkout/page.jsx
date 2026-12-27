@@ -12,6 +12,30 @@ import { useRouter } from "next/navigation";
 import { useRazorpay } from "react-razorpay";
 import { useDispatch } from "react-redux";
 import { emptyCart } from "@/redux/features/cartSlice";
+import {
+  trackAddPaymentInfo,
+  trackBeginCheckout,
+  trackPurchase,
+} from "@/lib/analytics";
+
+function getCartSnapshot() {
+  try {
+    const cart = JSON.parse(localStorage.getItem("cart") || '{"items":[]}');
+    const items = Array.isArray(cart.items) ? cart.items : [];
+    const storedValue = Number(cart.final_total);
+    const value = Number.isFinite(storedValue)
+      ? storedValue
+      : items.reduce(
+          (total, item) =>
+            total + Number(item.salePrice ?? item.price ?? 0) * Number(item.qty ?? 1),
+          0
+        );
+
+    return { items, value };
+  } catch {
+    return { items: [], value: 0 };
+  }
+}
 
 export default function CheckoutPage() {
   const { Razorpay } = useRazorpay();
@@ -33,6 +57,14 @@ export default function CheckoutPage() {
 
     checkLogin();
   }, [router]);
+
+  useEffect(() => {
+    const cartSnapshot = getCartSnapshot();
+
+    if (cartSnapshot.items.length > 0) {
+      trackBeginCheckout(cartSnapshot);
+    }
+  }, []);
 
   async function orderHandler() {
     if (isPlacingOrder) return;
@@ -62,17 +94,23 @@ export default function CheckoutPage() {
         return;
       }
 
+      const cartSnapshot = getCartSnapshot();
+
       console.log("Payment Method:", paymentMode);
       console.log("Selected Address:", selectedAddress);
 
-      const localCart = JSON.parse(localStorage.getItem("cart") || '{"items":[]}');
       await client.post("/cart/sync", {
         items: JSON.stringify(
-          (localCart.items || []).map((item) => ({
+          cartSnapshot.items.map((item) => ({
             productId: item._id,
             qty: item.qty,
           }))
         ),
+      });
+
+      trackAddPaymentInfo({
+        ...cartSnapshot,
+        paymentType: paymentMode,
       });
 
       const response = await client.post("/order/place", {
@@ -83,6 +121,13 @@ export default function CheckoutPage() {
       // COD
       if (paymentMode === "cod") {
         if (response.data.success) {
+          trackPurchase({
+            ...cartSnapshot,
+            transactionId: response.data.orderId,
+            paymentType: "cash_on_delivery",
+            value: Number(response.data.order?.totalAmount ?? cartSnapshot.value),
+          });
+
           // Clear cart from Redux and localStorage
           dispatcher(emptyCart());
           localStorage.removeItem("cart");
@@ -117,6 +162,13 @@ export default function CheckoutPage() {
               if (!verification.data.success) {
                 throw new Error(verification.data.message || "Payment verification failed");
               }
+
+              trackPurchase({
+                ...cartSnapshot,
+                transactionId: response.data.orderId,
+                paymentType: "upi",
+                value: Number(response.data.amount) / 100 || cartSnapshot.value,
+              });
 
               // Clear cart from Redux and localStorage
               dispatcher(emptyCart());

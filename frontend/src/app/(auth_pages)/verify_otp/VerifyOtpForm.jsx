@@ -5,6 +5,7 @@ import { ArrowLeft, Mail } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { client } from "@/utils/helper";
+import { trackSignUp } from "@/lib/analytics";
 
 export default function VerifyOtpForm() {
   const searchParams = useSearchParams();
@@ -117,6 +118,8 @@ export default function VerifyOtpForm() {
       setSuccess(
         data.message || "OTP verified successfully!"
       );
+
+      trackSignUp({ method: "email" });
 
       router.replace("/sign_in");
 

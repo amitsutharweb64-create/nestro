@@ -1,6 +1,6 @@
 'use client'
 
-import React from "react";
+import { useEffect, useRef } from "react";
 import {
   Trash2,
   Minus,
@@ -14,13 +14,61 @@ import {
 import { useDispatch, useSelector } from "react-redux";
 import { decreaseQty, increaseQty, removeFromCart } from "@/redux/features/cartSlice";
 import Link from "next/link";
+import Image from "next/image";
+import {
+  trackAddToCart,
+  trackBeginCheckout,
+  trackRemoveFromCart,
+  trackViewCart,
+} from "@/lib/analytics";
+
+const EMPTY_CART_ITEMS = [];
 
 export default function Cart() {
   const cart = useSelector((store) => store.cart);
   const dispatcher = useDispatch();
   const originalTotal = Number(cart?.original_total ?? 0);
   const finalTotal = Number(cart?.final_total ?? 0);
-  const cartItems = cart?.items || [];
+  const cartItems = cart?.items || EMPTY_CART_ITEMS;
+  const hasTrackedCartViewRef = useRef(false);
+  const hasStartedCheckoutRef = useRef(false);
+
+  useEffect(() => {
+    if (!cartItems.length || hasTrackedCartViewRef.current) {
+      return;
+    }
+
+    trackViewCart({ items: cartItems, value: finalTotal });
+    hasTrackedCartViewRef.current = true;
+  }, [cartItems, finalTotal]);
+
+  const handleRemoveFromCart = (item) => {
+    dispatcher(removeFromCart(item._id));
+    trackRemoveFromCart({ product: item, quantity: item.qty });
+  };
+
+  const handleDecreaseQuantity = (item) => {
+    if (item.qty <= 1) {
+      return;
+    }
+
+    dispatcher(decreaseQty(item._id));
+    trackRemoveFromCart({ product: item, quantity: 1 });
+  };
+
+  const handleIncreaseQuantity = (item) => {
+    dispatcher(increaseQty(item._id));
+    trackAddToCart({ product: item, quantity: 1 });
+  };
+
+  const handleBeginCheckout = () => {
+    if (hasStartedCheckoutRef.current) {
+      return;
+    }
+
+    trackBeginCheckout({ items: cartItems, value: finalTotal });
+    hasStartedCheckoutRef.current = true;
+  };
 
   return (
     <div className="min-h-screen bg-stone-50">
@@ -51,7 +99,7 @@ export default function Cart() {
             </div>
             <h2 className="text-xl font-semibold text-stone-900">Your cart is empty</h2>
             <p className="mt-2 text-sm text-stone-500">
-              Looks like you haven't added any items to your cart yet. Browse our collections or sign in to view saved items.
+              Looks like you haven&apos;t added any items to your cart yet. Browse our collections or sign in to view saved items.
             </p>
             <div className="mt-6 flex items-center justify-center gap-3">
               <Link
@@ -82,9 +130,12 @@ export default function Cart() {
                     className="bg-white rounded-2xl border border-stone-200 p-4 sm:p-5 flex flex-col sm:flex-row gap-4 hover:shadow-sm transition-shadow"
                   >
                     {/* Image */}
-                    <img
+                    <Image
                       src={`${item.thumbnail}`}
                       alt={item.name}
+                      width={128}
+                      height={128}
+                      sizes="(max-width: 640px) 100vw, 128px"
                       className="w-full sm:w-32 h-32 object-cover rounded-xl bg-stone-100"
                     />
 
@@ -117,7 +168,7 @@ export default function Cart() {
                         <button
                           type="button"
                           onClick={() => {
-                            dispatcher(removeFromCart(item._id));
+                            handleRemoveFromCart(item);
                           }}
                           className="text-stone-400 hover:text-red-500 transition-colors p-1"
                         >
@@ -126,8 +177,8 @@ export default function Cart() {
 
                         <div className="flex items-center border border-stone-200 rounded-lg overflow-hidden">
                           <button
-                            type="button"
-                            onClick={() => dispatcher(decreaseQty(item._id))}
+                          type="button"
+                          onClick={() => handleDecreaseQuantity(item)}
                             className="p-2 hover:bg-stone-100 text-stone-600 transition-colors"
                           >
                             <Minus className="w-4 h-4" />
@@ -136,8 +187,8 @@ export default function Cart() {
                             {item.qty}
                           </span>
                           <button
-                            type="button"
-                            onClick={() => dispatcher(increaseQty(item._id))}
+                          type="button"
+                          onClick={() => handleIncreaseQuantity(item)}
                             className="p-2 hover:bg-stone-100 text-stone-600 transition-colors"
                           >
                             <Plus className="w-4 h-4" />
@@ -203,6 +254,7 @@ export default function Cart() {
 
                 <Link
                   href="/checkout"
+                  onClick={handleBeginCheckout}
                   className="w-full flex justify-center bg-amber-700 hover:bg-amber-800 text-white font-medium py-3.5 rounded-xl mt-6 transition-colors"
                 >
                   Proceed to Checkout

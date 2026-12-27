@@ -2,15 +2,25 @@ import ContactHero from "@/components/website/contact/ContactHero";
 import ContactForm from "@/components/website/contact/ContactForm";
 import ContactInfo from "@/components/website/contact/Contactinfo";
 import ContactMap from "@/components/website/contact/ContactMap";
+import JsonLd from "@/app/components/seo/JsonLd";
+import { createBreadcrumbJsonLd, createPageMetadata } from "@/lib/seo";
 
-export const metadata = {
-  title: "Contact Us — Nestro",
+export const metadata = createPageMetadata({
+  title: "Contact Nestro",
   description: "Get in touch with Nestro for furniture orders, custom designs, and inquiries.",
-};
+  path: "/contact",
+});
 
 export default function ContactPage() {
   return (
-    <main className="min-h-screen bg-white">
+    <>
+      <JsonLd
+        data={createBreadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Contact", path: "/contact" },
+        ])}
+      />
+      <main className="min-h-screen bg-white">
       {/* Contact Hero */}
       <ContactHero />
 
@@ -31,6 +41,7 @@ export default function ContactPage() {
 
         </div>
       </section>
-    </main>
+      </main>
+    </>
   );
 }

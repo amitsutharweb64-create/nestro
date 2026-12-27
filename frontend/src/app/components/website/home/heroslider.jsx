@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, ArrowRight } from "lucide-react";
 
@@ -69,11 +70,14 @@ export default function HeroCarousel({ slides = defaultSlides }) {
     <section className="relative mx-auto mt-4 sm:mt-6 max-w-7xl px-4 sm:px-6 lg:px-10">
       <div className="relative h-[480px] sm:h-[460px] md:h-[500px] w-full overflow-hidden rounded-3xl bg-stone-900 shadow-xl">
         {/* Background image */}
-        <img
+        <Image
           key={slide.image}
           src={slide.image}
-          alt={slide.titleStart}
-          className="absolute inset-0 h-full w-full object-cover transition-opacity duration-700 brightness-90"
+          alt={`${slide.titleStart} ${slide.titleItalic}`}
+          fill
+          priority={active === 0}
+          sizes="(max-width: 1280px) 100vw, 1280px"
+          className="object-cover transition-opacity duration-700 brightness-90"
         />
         <div className="absolute inset-0 bg-gradient-to-r from-stone-950/85 via-stone-900/50 to-transparent" />
 

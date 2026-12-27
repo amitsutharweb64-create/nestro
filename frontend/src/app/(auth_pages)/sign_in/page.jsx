@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Eye, EyeOff, Mail, Lock } from "lucide-react";
 import { client } from "@/utils/helper";
 import { useRouter } from "next/navigation";
+import { trackLogin } from "@/lib/analytics";
 
 export default function SigninPage() {
   const [showPassword, setShowPassword] = useState(false);
@@ -59,6 +60,8 @@ export default function SigninPage() {
       console.log("Login Response:", response.data);
 
       if (response.data.success) {
+        trackLogin({ method: "email" });
+
         // Save token to frontend cookie for server-side profile access
         if (response.data.token) {
           document.cookie = `token=${response.data.token}; path=/; max-age=3600; SameSite=Lax`;
